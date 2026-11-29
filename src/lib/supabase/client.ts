@@ -1,11 +1,14 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createPlaceholderClient, supabaseKey, supabaseUrl } from "./placeholder";
 
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const url = supabaseUrl;
+  const key = supabaseKey;
 
   if (!url || !key) {
-    throw new Error("Missing Supabase environment variables. Check .env.local.");
+    // Not configured yet: fall back to a signed-out placeholder instead of crashing.
+    return createPlaceholderClient() as SupabaseClient;
   }
 
   return createBrowserClient(url, key);
